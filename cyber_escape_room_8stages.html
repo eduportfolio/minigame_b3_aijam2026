@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Escape: Hệ Thống Mã Hóa Hệ Đếm (8 Tầng)</title>
+    <style>
+        :root {
+            --bg-deep: #050b14;
+            --bg-panel: #0f172a;
+            --border-color: #1e293b;
+            --neon-green: #10b981;
+            --neon-cyan: #38bdf8;
+            --neon-pink: #f43f5e;
+            --neon-yellow: #f59e0b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Fira Code', 'Courier New', Courier, monospace;
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: var(--bg-panel);
+            border-bottom: 2px solid var(--neon-cyan);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .logo-area h1 {
+            font-size: 1.2rem;
+            color: var(--neon-cyan);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .logo-area p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .status-hud {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .hud-item {
+            text-align: right;
+        }
+
+        .hud-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .hud-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--neon-yellow);
+        }
+
+        .hud-value.danger {
+            color: var(--neon-pink);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.4; }
+            100% { opacity: 1; }
+        }
+
+        .main-container {
+            flex: 1;
+            max-width: 900px;
+            margin: 2rem auto;
+            width: 95%;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        #screen-welcome {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            padding: 3rem 2rem;
+            text-align: center;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        #screen-welcome h2 {
+            color: var(--neon-green);
+            margin-bottom: 1rem;
+            font-size: 2rem;
+        }
+
+        #screen-welcome p {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .btn-cyber {
+            background: transparent;
+            color: var(--neon-cyan);
+            border: 2px solid var(--neon-cyan);
+            padding: 0.8rem 2rem;
+            font-size: 1rem;
+            font-family: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
+            border-radius: 4px;
+        }
+
+        .btn-cyber:hover {
+            background: var(--neon-cyan);
+            color: var(--bg-deep);
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.6);
+        }
+
+        .stage-card {
+            display: none;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-left: 5px solid var(--neon-cyan);
+            padding: 2rem;
+            border-radius: 6px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .stage-card.active {
+            display: block;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .stage-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.8rem;
+        }
+
+        .stage-title {
+            color: var(--neon-green);
+            font-size: 1.1rem;
+            text-transform: uppercase;
+        }
+
+        .stage-badge {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--neon-green);
+            padding: 0.2rem 0.8rem;
+            font-size: 0.8rem;
+            border-radius: 4px;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .puzzle-desc {
+            margin-bottom: 1.5rem;
+            line-height: 1.7;
+            color: var(--text-main);
+        }
+
+        .math-block {
+            background: #020617;
+            padding: 1rem;
+            border-radius: 4px;
+            border: 1px dashed var(--border-color);
+            color: var(--neon-yellow);
+            font-size: 1.2rem;
+            margin: 1rem 0;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .cyber-input {
+            flex: 1;
+            background: #020617;
+            border: 1px solid var(--border-color);
+            padding: 0.8rem 1rem;
+            color: white;
+            font-family: inherit;
+            font-size: 1.1rem;
+            border-radius: 4px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .cyber-input:focus {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.3);
+        }
+
+        .error-msg {
+            color: var(--neon-pink);
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        .hint-box {
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .hint-content {
+            display: none;
+            margin-top: 0.5rem;
+            background: rgba(245, 158, 11, 0.1);
+            border-left: 3px solid var(--neon-yellow);
+            padding: 0.8rem;
+            color: #fde68a;
+            font-size: 0.9rem;
+            border-radius: 0 4px 4px 0;
+            line-height: 1.5;
+        }
+
+        #screen-victory {
+            display: none;
+            background: var(--bg-panel);
+            border: 2px solid var(--neon-green);
+            padding: 3rem 2rem;
+            text-align: center;
+            border-radius: 8px;
+            box-shadow: 0 0 40px rgba(16, 185, 129, 0.3);
+        }
+
+        #screen-victory h2 {
+            color: var(--neon-green);
+            font-size: 2.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .victory-stats {
+            background: #020617;
+            padding: 1.5rem;
+            border-radius: 6px;
+            margin: 1.5rem auto;
+            max-width: 400px;
+            text-align: left;
+            border: 1px solid var(--border-color);
+        }
+
+        .victory-stats p {
+            margin: 0.5rem 0;
+            display: flex;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <h1>Cyber Escape: Hệ Đếm Bí Mật</h1>
+            <p>Phòng thí nghiệm cấu trúc dữ liệu</p>
+        </div>
+        <div class="status-hud">
+            <div class="hud-item">
+                <div class="hud-label">Thời gian còn lại</div>
+                <div id="timer" class="hud-value">45:00</div>
+            </div>
+            <div class="hud-item">
+                <div class="hud-label">Tầng thử thách</div>
+                <div id="stage-indicator" class="hud-value" style="color: var(--neon-cyan);">01 / 08</div>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-container">
+
+        <!-- MÀN HÌNH CHÀO -->
+        <div id="screen-welcome">
+            <h2>THỬ THÁCH GIẢI MÃ HỆ ĐẾM (8 TẦNG)</h2>
+            <p>Hệ thống dữ liệu đang bị khóa bởi 8 lớp tường lửa về quy đổi hệ đếm (Thập phân, Nhị phân, Thập lục phân, Bát phân và Số bù 2). Hãy vận dụng kiến thức tính nhẩm thủ công để vượt qua toàn bộ các tầng bảo mật trước khi hết giờ!</p>
+            <button class="btn-cyber" onclick="startGame()">Bắt đầu giải mã</button>
+        </div>
+
+        <!-- TẦNG 1: HEXA -> THẬP PHÂN -->
+        <div id="stage-1" class="stage-card">
+            <div class="stage-header">
+                <div class="stage-title">Tầng 1: Từ Hexa sang Thập phân</div>
+                <div class="stage-badge">Cơ bản</div>
+            </div>
+            <div class="puzzle-desc">
+                Cổng kiểm soát đầu tiên yêu cầu mã mở cửa là giá trị <strong>thập phân</strong> của số thập lục phân sau đây:
+            </div>
+            <div class="math-block">
+                2B<sub>16</sub> = ? <sub>10</sub>
+            </div>
+            <div class="input-group">
+                <input type="text" id="ans-1" class="cyber-input" placeholder="Nhập số thập phân..." autocomplete="off">
+                <button class="btn-cyber" onclick="checkStage(1)">Xác thực</button>
+            </div>
+            <div id="err-1" class="error-msg">Kết quả chưa chính xác! Hãy tính lại.</div>
+            <div class="hint-box" onclick="toggleHint(1)">[ Xem gợi ý thủ công ]</div>
+            <div id="hint-1" class="hint-content">
+                Ký tự '2' ở hàng 16<sup>1</sup> có giá trị 2 &times; 16 = 32. Ký tự 'B' tương ứng với số 11 ở hàng 16<sup>0</sup>. Tổng cộng: 32 + 11 = 43.
+            </div>
+        </div>
+
+        <!-- TẦNG 2: NHỊ PHÂN -> THẬP PHÂN -->
+        <div id="stage-2" class="stage-card">
+            <div class="stage-header">
+                <div class="stage-title">Tầng 2: Từ Nhị phân sang Thập phân</div>
+                <div class="stage-badge">Trung bình</div>
+            </div>
+            <div class="puzzle-desc">
+                Mã định danh thứ hai được cấu thành từ chuỗi nhị phân. Hãy tính giá trị <strong>thập phân</strong> tương ứng để vượt qua trạm kiểm soát này:
+            </div>
+            <div class="math-block">
+                101101<sub>2</sub> = ? <sub>10</sub>
+            </div>
+            <div class="input-group">
+                <input type="text" id="ans-2" class="cyber-input" placeholder="Nhập số thập phân..." autocomplete="off">
+                <button class="btn-cyber" onclick="checkStage(2)">Xác thực</button>
+            </div>
+            <div id="err-2" class="error-msg">Giá trị nhập vào chưa đúng!</div>
+            <div class="hint-box" onclick="toggleHint(2)">[ Xem gợi ý thủ công ]</div>
+            <div id="hint-2" class="hint-content">
+                Viết các trọng số lũy thừa của 2 từ phải sang trái (bắt đầu từ 2<sup>0</sup> = 1):<br>
+                1&times;32 + 0&times;16 + 1&times;8 + 1&times;4 + 0&times;2 + 1&times;1 = 32 + 8 + 4 + 1 = 45.
+            </div>
+        </div>
+
+        <!-- TẦNG 3: NHỊ PHÂN -> HEXA -->
+        <div id="stage-3" class="stage-card">
+            <div class="stage-header">
+                <div class="stage-title">Tầng 3: Từ Nhị phân sang Hexa</div>
+                <div class="stage-badge">Nâng cao</div>
+            </div>
+            <div class="puzzle-desc">
+                Tường lửa lớp 3 yêu cầu gom nhóm các bit nhị phân thành các khối 4 bit để đổi sang dạng <strong>Thập lục phân (Hexa)</strong>. Viết hoa kết quả (VD: AF):
+            </div>
+            <div class="math-block">
+                11011011<sub>2</sub> = ? <sub>16</sub>
+            </div>
+            <div class="input-group">
+                <input type="text" id="ans-3" class="cyber-input" placeholder="Nhập mã Hexa (VD: DB)..." autocomplete="off">
+                <button class="btn-cyber" onclick="checkStage(3)">Xác thực</button>
+            </div>
+            <div id="err-3" class="error-msg">Mã Hexa không đúng cấu trúc!</div>
+            <div class="hint-box" onclick="toggleHint(3)">[ Xem gợi ý thủ công ]</div>
+            <div id="hint-3" class="hint-content">
+                Tách chuỗi thành 2 nhóm 4 bit từ phải sang trái:<br>
+                - Nhóm phải: 1011<sub>2</sub> = 11 &rarr; ký tự 'B'<br>
+                - Nhóm trái: 1101<sub>2</sub> = 13 &rarr; ký tự 'D'<br>
+                Kết quả: DB.
+            </div>
+        </div>
+
+        <!-- TẦNG 4: MÃ BÙ 2 (SỐ ÂM) -->
+        <div id="stage-4" class="stage-card">
+            <div class="stage-header">
+                <div class="stage-title">Tầng 4: Giải mã Số âm (Mã bù 2)</div>
+                <div class="stage-badge">Đỉnh cao</div>
+            </div>
+            <div class="puzzle-desc">
+                Lớp bảo mật thứ tư chứa một giá trị số âm 8-bit biểu diễn bằng <strong>mã bù 2</strong>. Hãy tìm giá trị thập phân có dấu của nó:
+            </div>
+            <div class="math-block">
+                11000110<sub>2</sub> (Bù 2, 8-bit) = ? <sub>10</sub>
+            </div>
+            <div class="input-group">
+                <input type="text" id="ans-4" class="cyber-input" placeholder="Nhập số thập phân có dấu (VD: -25)..." autocomplete="off">
+                <button class="btn-cyber" onclick="checkStage(4)">Xác thực</button>
+            </div>
+            <div id="err-4" class="error-msg">Mã giải số âm chưa chính xác!</div>
+            <div class="hint-box" onclick="toggleHint(4)">[ Xem gợi ý thủ công ]</div>
+            <div id="hint-4" class="hint-content">
+                - Vì bit đầu là 1, đây là số âm.<br>
+                - Bước 1 (Bù 1): Đảo bit 11000110 thành 00111001.<br>
+                - Bước 2 (Bù 2): Cộng 1 thành 00111010, quy ra thập phân là 58.<br>
+                - Kết quả giá trị ban đầu là -58.
+            </div>
+        </div>
+
+        <!-- TẦNG 5: THẬP PHÂN -> NHỊ PHÂN -->
+        <div id="stage-5" class="stage-card">
+            <div class="stage-header">
+                <div class="stage-title">Tầng 5: Từ Thập phân sang Nhị phân</div>
+                <div class="stage-badge">Cơ bản</div>
+            </div>
+            <div class="puzzle-desc">
+                Trạm kiểm soát số 5 yêu cầu đổi ngược một số thập phân sang chuỗi <strong>nhị phân</strong> bằng phương pháp chia liên tiếp cho 2:
+            </div>
+            <div class="math-block">
+                53<sub>10</sub> = ? <sub>2</sub>
+            </div>
+            <div class="input-group">
+                <input type="text" id="ans-5" class="cyber-input" placeholder="Nhập chuỗi nhị phân (VD: 1010)..." autocomplete="off">
+                <button class="btn-cyber" onclick="checkStage(5)">Xác thực</button>
+            </div>
+            <div id="err-5" class="error-msg">Chuỗi nhị phân chưa chính xác!</div>
+            <div class="hint-box" onclick="toggleHint(5)">[ Xem gợi ý thủ công ]</div>
+            <div id="hint-5" class="hint-content">
+                Chia liên tiếp 53 cho 2 và lấy số dư từ dưới lên:<br>
+                53/2 = 26 dư 1 | 26/2 = 13 dư 0 | 13/2 = 6 dư 1<br>
+                6/2 = 3 dư 0 | 3/2 = 1 dư 1 | 1/2 = 0 dư 1.<br>
+                Kết quả: 110101.
+            </div>
+        </div>
+
+        <!-- TẦNG 6: THẬP PHÂN -> HEXA -->
+        <div id="stage-6" class="stage-card">
+            <div class="stage-header">
+                <div class="stage-title">Tầng 6: Từ Thập phân sang Hexa</div>
+                <div class="stage-badge">Trung bình</div>
+            </div>
+            <div class="puzzle-desc">
+                Tường lửa lớp 6 kiểm tra khả năng chuyển đổi từ hệ 10 sang hệ 16. Hãy đổi số sau và viết hoa kết quả:
+            </div>
+            <div class="math-block">
+                172<sub>10</sub> = ? <sub>16</sub>
+            </div>
+            <div class="input-group">
+                <input type="text" id="ans-6" class="cyber-input" placeholder="Nhập mã Hexa (VD: FF)..." autocomplete="off">
+                <button class="btn-cyber" onclick="checkStage(6)">Xác thực</button>
+            </div>
+            <div id="err-6" class="error-msg">Mã Hexa chưa chính xác!</div>
+            <div class="hint-box" onclick="toggleHint(6)">[ Xem gợi ý thủ công ]</div>
+            <div id="hint-6" class="hint-content">
+                Chia 172 cho 16:<br>
+                - 172 / 16 = 10 (thập lục phân là A) dư 12 (thập lục phân là C).<br>
+                Kết quả: AC.
+            </div>
+        </div>
+
+        <!-- TẦNG 7: HEXA -> NHỊ PHÂN -->
+        <div id="stage-7" class="stage-card">
+            <div class="stage-header">
+                <div class="stage-title">Tầng 7: Từ Hexa sang Nhị phân</div>
+                <div class="stage-badge">Nâng cao</div>
+            </div>
+            <div class="puzzle-desc">
+                Mã mở cửa tầng 7 yêu cầu khai triển mỗi ký tự Hexa thành cụm 4 bit nhị phân (hệ 8-bit chuẩn):
+            </div>
+            <div class="math-block">
+                5A<sub>16</sub> = ? <sub>2</sub>
+            </div>
+            <div class="input-group">
+                <input type="text" id="ans-7" class="cyber-input" placeholder="Nhập chuỗi 8-bit nhị phân..." autocomplete="off">
+                <button class="btn-cyber" onclick="checkStage(7)">Xác thực</button>
+            </div>
+            <div id="err-7" class="error-msg">Chuỗi nhị phân chưa khớp!</div>
+            <div class="hint-box" onclick="toggleHint(7)">[ Xem gợi ý thủ công ]</div>
+            <div id="hint-7" class="hint-content">
+                - Ký tự '5' = 0101<sub>2</sub><br>
+                - Ký tự 'A' (10) = 1010<sub>2</sub><br>
+                Ghép lại ta được 01011010.
+            </div>
+        </div>
+
+        <!-- TẦNG 8: BÁT PHÂN -> THẬP PHÂN -->
+        <div id="stage-8" class="stage-card">
+            <div class="stage-header">
+                <div class="stage-title">Tầng 8: Từ Bát phân sang Thập phân</div>
+                <div class="stage-badge">Đỉnh cao</div>
+            </div>
+            <div class="puzzle-desc">
+                Cổng bảo mật cuối cùng nằm ở hệ bát phân (hệ 8). Hãy quy đổi giá trị sau về số <strong>thập phân</strong> để vô hiệu hóa lõi phong tỏa:
+            </div>
+            <div class="math-block">
+                45<sub>8</sub> = ? <sub>10</sub>
+            </div>
+            <div class="input-group">
+                <input type="text" id="ans-8" class="cyber-input" placeholder="Nhập số thập phân..." autocomplete="off">
+                <button class="btn-cyber" onclick="checkStage(8)">MỞ KHÓA LÕI</button>
+            </div>
+            <div id="err-8" class="error-msg">Kết quả quy đổi bát phân chưa đúng!</div>
+            <div class="hint-box" onclick="toggleHint(8)">[ Xem gợi ý thủ công ]</div>
+            <div id="hint-8" class="hint-content">
+                Khai triển theo lũy thừa của 8:<br>
+                4 &times; 8<sup>1</sup> + 5 &times; 8<sup>0</sup> = 4 &times; 8 + 5 &times; 1 = 32 + 5 = 37.
+            </div>
+        </div>
+
+        <!-- MÀN HÌNH CHIẾN THẮNG -->
+        <div id="screen-victory">
+            <h2>HOÀN THÀNH XUẤT SẮC 8 TẦNG THỬ THÁCH!</h2>
+            <p>Bạn đã vượt qua toàn bộ 8 lớp mã hóa hệ đếm thủ công vô cùng ngoạn mục. Tư duy hệ thống và khả năng tính toán của bạn đã đạt đỉnh cao tuyệt đối!</p>
+            <div class="victory-stats">
+                <p><span>Danh hiệu:</span> <strong style="color: var(--neon-green);">ĐẠI CAO THỦ HỆ ĐẾM</strong></p>
+                <p><span>Thời gian hoàn thành:</span> <strong id="final-time" style="color: var(--neon-cyan);">00:00</strong></p>
+            </div>
+            <button class="btn-cyber" onclick="location.reload()">Thử lại từ đầu</button>
+        </div>
+
+    </div>
+
+    <script>
+        let totalSeconds = 45 * 60;
+        let timerInterval;
+        let currentStage = 0;
+        let gameActive = false;
+
+        function startGame() {
+            document.getElementById('screen-welcome').style.display = 'none';
+            currentStage = 1;
+            document.getElementById('stage-1').classList.add('active');
+            gameActive = true;
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        function updateTimer() {
+            if (!gameActive) return;
+            if (totalSeconds <= 0) {
+                clearInterval(timerInterval);
+                alert("ĐÃ HẾT THỜI GIAN!");
+                location.reload();
+                return;
+            }
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            const timerEl = document.getElementById('timer');
+            timerEl.innerText = (minutes < 10 ? "0" : "") + minutes + ":" + (seconds < 10 ? "0" : "") + seconds;
+            if (totalSeconds < 300) timerEl.classList.add('danger');
+            totalSeconds--;
+        }
+
+        function toggleHint(stageNum) {
+            const hintContent = document.getElementById(`hint-${stageNum}`);
+            hintContent.style.display = hintContent.style.display === 'block' ? 'none' : 'block';
+        }
+
+        function checkStage(stageNum) {
+            const inputVal = document.getElementById(`ans-${stageNum}`).value.trim().toUpperCase().replace(/\s+/g, '');
+            const errEl = document.getElementById(`err-${stageNum}`);
+            let isCorrect = false;
+
+            if (stageNum === 1 && inputVal === "43") isCorrect = true;
+            if (stageNum === 2 && inputVal === "45") isCorrect = true;
+            if (stageNum === 3 && inputVal === "DB") isCorrect = true;
+            if (stageNum === 4 && inputVal === "-58") isCorrect = true;
+            if (stageNum === 5 && inputVal === "110101") isCorrect = true;
+            if (stageNum === 6 && inputVal === "AC") isCorrect = true;
+            if (stageNum === 7 && inputVal === "01011010") isCorrect = true;
+            if (stageNum === 8 && inputVal === "37") isCorrect = true;
+
+            if (isCorrect) {
+                errEl.style.display = 'none';
+                document.getElementById(`stage-${stageNum}`).classList.remove('active');
+                if (stageNum < 8) {
+                    currentStage++;
+                    document.getElementById(`stage-${currentStage}`).classList.add('active');
+                    document.getElementById('stage-indicator').innerText = (currentStage < 10 ? "0" : "") + currentStage + " / 08";
+                } else {
+                    gameActive = false;
+                    clearInterval(timerInterval);
+                    document.getElementById('screen-victory').style.display = 'block';
+                    const elapsedTime = (45 * 60) - totalSeconds;
+                    document.getElementById('final-time').innerText = `${Math.floor(elapsedTime / 60)} phút ${elapsedTime % 60} giây`;
+                }
+            } else {
+                errEl.style.display = 'block';
+                const activeCard = document.getElementById(`stage-${stageNum}`);
+                activeCard.style.transform = "translateX(5px)";
+                setTimeout(() => activeCard.style.transform = "translateX(-5px)", 100);
+                setTimeout(() => activeCard.style.transform = "translateX(0)", 200);
+            }
+        }
+    </script>
+</body>
+</html>
