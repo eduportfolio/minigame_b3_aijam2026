@@ -337,7 +337,7 @@
             <div id="err-1" class="error-msg">Kết quả chưa chính xác! Hãy tính lại.</div>
             <div class="hint-box" onclick="toggleHint(1)">[ Xem gợi ý thủ công ]</div>
             <div id="hint-1" class="hint-content">
-                Ký tự '2' ở hàng 16<sup>1</sup> có giá trị 2 &times; 16 = 32. Ký tự 'B' tương ứng với số 11 ở hàng 16<sup>0</sup>. Tổng cộng: 32 + 11 = 43.
+                Ký tự '2' ở hàng 16<sup>1</sup> có giá trị 2 &times; 16 = 32. Ký tự 'B' tương ứng với số 11 ở hàng 16<sup>0</sup>. 
             </div>
         </div>
 
@@ -361,7 +361,6 @@
             <div class="hint-box" onclick="toggleHint(2)">[ Xem gợi ý thủ công ]</div>
             <div id="hint-2" class="hint-content">
                 Viết các trọng số lũy thừa của 2 từ phải sang trái (bắt đầu từ 2<sup>0</sup> = 1):<br>
-                1&times;32 + 0&times;16 + 1&times;8 + 1&times;4 + 0&times;2 + 1&times;1 = 32 + 8 + 4 + 1 = 45.
             </div>
         </div>
 
@@ -384,10 +383,7 @@
             <div id="err-3" class="error-msg">Mã Hexa không đúng cấu trúc!</div>
             <div class="hint-box" onclick="toggleHint(3)">[ Xem gợi ý thủ công ]</div>
             <div id="hint-3" class="hint-content">
-                Tách chuỗi thành 2 nhóm 4 bit từ phải sang trái:<br>
-                - Nhóm phải: 1011<sub>2</sub> = 11 &rarr; ký tự 'B'<br>
-                - Nhóm trái: 1101<sub>2</sub> = 13 &rarr; ký tự 'D'<br>
-                Kết quả: DB.
+                Tách chuỗi thành 2 nhóm 4 bit từ phải sang trái<br>
             </div>
         </div>
 
@@ -411,9 +407,10 @@
             <div class="hint-box" onclick="toggleHint(4)">[ Xem gợi ý thủ công ]</div>
             <div id="hint-4" class="hint-content">
                 - Vì bit đầu là 1, đây là số âm.<br>
-                - Bước 1 (Bù 1): Đảo bit 11000110 thành 00111001.<br>
-                - Bước 2 (Bù 2): Cộng 1 thành 00111010, quy ra thập phân là 58.<br>
-                - Kết quả giá trị ban đầu là -58.
+				- Bước 1: Đảo toàn bộ bit để tìm bù 1.<br>
+				- Bước 2: Cộng thêm 1 để ra bù 2.<br>
+				- Sau đó đổi kết quả sang thập phân.<br>
+				- Thêm dấu trừ phía trước vì số âm.
             </div>
         </div>
 
@@ -436,10 +433,7 @@
             <div id="err-5" class="error-msg">Chuỗi nhị phân chưa chính xác!</div>
             <div class="hint-box" onclick="toggleHint(5)">[ Xem gợi ý thủ công ]</div>
             <div id="hint-5" class="hint-content">
-                Chia liên tiếp 53 cho 2 và lấy số dư từ dưới lên:<br>
-                53/2 = 26 dư 1 | 26/2 = 13 dư 0 | 13/2 = 6 dư 1<br>
-                6/2 = 3 dư 0 | 3/2 = 1 dư 1 | 1/2 = 0 dư 1.<br>
-                Kết quả: 110101.
+                Chia liên tiếp 53 cho 2 và lấy số dư từ dưới lên<br>
             </div>
         </div>
 
@@ -462,9 +456,7 @@
             <div id="err-6" class="error-msg">Mã Hexa chưa chính xác!</div>
             <div class="hint-box" onclick="toggleHint(6)">[ Xem gợi ý thủ công ]</div>
             <div id="hint-6" class="hint-content">
-                Chia 172 cho 16:<br>
-                - 172 / 16 = 10 (thập lục phân là A) dư 12 (thập lục phân là C).<br>
-                Kết quả: AC.
+                Chia 172 cho 16
             </div>
         </div>
 
@@ -487,9 +479,8 @@
             <div id="err-7" class="error-msg">Chuỗi nhị phân chưa khớp!</div>
             <div class="hint-box" onclick="toggleHint(7)">[ Xem gợi ý thủ công ]</div>
             <div id="hint-7" class="hint-content">
-                - Ký tự '5' = 0101<sub>2</sub><br>
-                - Ký tự 'A' (10) = 1010<sub>2</sub><br>
-                Ghép lại ta được 01011010.
+                - Ký tự '5' <br	/>
+                - Ký tự 'A'
             </div>
         </div>
 
@@ -512,8 +503,7 @@
             <div id="err-8" class="error-msg">Kết quả quy đổi bát phân chưa đúng!</div>
             <div class="hint-box" onclick="toggleHint(8)">[ Xem gợi ý thủ công ]</div>
             <div id="hint-8" class="hint-content">
-                Khai triển theo lũy thừa của 8:<br>
-                4 &times; 8<sup>1</sup> + 5 &times; 8<sup>0</sup> = 4 &times; 8 + 5 &times; 1 = 32 + 5 = 37.
+                Khai triển theo lũy thừa của 8<br>
             </div>
         </div>
 
